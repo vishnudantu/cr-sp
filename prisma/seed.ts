@@ -85,6 +85,10 @@ async function main() {
     { key: 'notifications:read', displayName: 'Read Notifications', description: 'View notification logs', category: 'Notifications' },
     { key: 'notifications:send', displayName: 'Send Notifications', description: 'Send notifications', category: 'Notifications' },
     { key: 'notifications:configure', displayName: 'Configure Notifications', description: 'Configure notification templates', category: 'Notifications' },
+
+    // Account / MFA self-service
+    { key: 'account:mfa', displayName: 'Manage Own MFA', description: 'Enroll, verify, enable, and disable MFA on own account', category: 'Account' },
+    { key: 'users:mfa_admin', displayName: 'Administer User MFA', description: 'Reset or disable MFA for other users', category: 'User Management' },
   ]
 
   for (const perm of permissions) {
@@ -124,6 +128,7 @@ async function main() {
         'audit:read', 'audit:export',
         'settings:read', 'settings:write',
         'notifications:read', 'notifications:send', 'notifications:configure',
+        'account:mfa', 'users:mfa_admin',
       ],
     },
     {
@@ -135,6 +140,7 @@ async function main() {
         'requests:read', 'requests:write', 'requests:assign', 'requests:bulk_import', 'requests:export',
         'users:read',
         'reports:read',
+        'account:mfa',
       ],
     },
     {
@@ -146,6 +152,7 @@ async function main() {
         'requests:read', 'requests:write', 'requests:export',
         'approvals:read', 'approvals:decide',
         'reports:read',
+        'account:mfa',
       ],
     },
     {
@@ -157,6 +164,7 @@ async function main() {
         'requests:read',
         'approvals:read', 'approvals:decide', 'approvals:escalate',
         'reports:read',
+        'account:mfa',
       ],
     },
     {
@@ -170,6 +178,7 @@ async function main() {
         'allocations:read',
         'approvals:read', 'approvals:decide',
         'reports:read',
+        'account:mfa',
       ],
     },
     {
@@ -184,6 +193,7 @@ async function main() {
         'quotas:read',
         'allocations:read', 'allocations:write', 'allocations:confirm', 'allocations:committee',
         'reports:read',
+        'account:mfa',
       ],
     },
     {
@@ -196,6 +206,7 @@ async function main() {
         'allocations:read',
         'distribution:read', 'distribution:write', 'distribution:issue', 'distribution:handover', 'distribution:return',
         'reports:read',
+        'account:mfa',
       ],
     },
     {
@@ -213,6 +224,7 @@ async function main() {
         'distribution:read',
         'reports:read', 'reports:export', 'reports:reconciliation',
         'audit:read',
+        'account:mfa',
       ],
     },
     {
@@ -230,6 +242,7 @@ async function main() {
         'distribution:read',
         'reports:read', 'reports:export', 'reports:reconciliation',
         'audit:read', 'audit:export',
+        'account:mfa',
       ],
     },
   ]
