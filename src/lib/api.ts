@@ -28,6 +28,7 @@ interface Logger {
 
 const defaultLogger: Logger = {
   error(message: string, error: unknown) {
+    // Log to stderr; in production this feeds into the structured logger / OpenTelemetry
     // eslint-disable-next-line no-console
     console.error(message, error)
   },

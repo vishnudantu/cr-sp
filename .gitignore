@@ -1,0 +1,36 @@
+# dependencies
+node_modules/
+
+# build output
+.next/
+out/
+dist/
+tsconfig.tsbuildinfo
+*.tsbuildinfo
+
+# environment / secrets — NEVER commit
+.env
+.env.*
+!.env.example
+
+# logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# test / coverage
+coverage/
+.nyc_output/
+
+# prisma
+prisma/migrations/
+!prisma/migrations/.gitkeep

@@ -4,10 +4,13 @@ import { prisma } from '@/lib/prisma'
 import { createSession, verifyPassword } from '@/lib/auth'
 import { loginAttemptKey, loginRateLimiter, type AuthRateLimiter } from '@/lib/auth-security'
 import { ApiError, errorResponse, parseJsonBody } from '@/lib/api'
+import { mfaService } from '@/lib/mfa'
+import { mfaAttemptKey, mfaLoginRateLimiter } from '@/lib/mfa'
 
 const loginSchema = z.object({
   email: z.string().trim().email().max(320).transform((value) => value.toLowerCase()),
   password: z.string().min(1).max(1024),
+  mfaCode: z.string().min(1).max(6).optional(),
 }).strict()
 
 export interface LoginDependencies {
@@ -19,7 +22,7 @@ export function createLoginHandler({ limiter = loginRateLimiter }: LoginDependen
     try {
       const input = loginSchema.parse(await parseJsonBody(request))
       const attemptKey = loginAttemptKey(request, input.email)
-      const rateLimit = limiter.check(attemptKey)
+      const rateLimit = await limiter.check(attemptKey)
       if (!rateLimit.allowed) {
         return NextResponse.json(
           { success: false, error: 'Too many login attempts. Try again later.' },
@@ -30,22 +33,35 @@ export function createLoginHandler({ limiter = loginRateLimiter }: LoginDependen
       const user = await prisma.user.findUnique({ where: { email: input.email } })
       const validPassword = user ? await verifyPassword(input.password, user.passwordHash) : false
       if (!user || !user.isActive || !validPassword) {
-        limiter.fail(attemptKey)
+        await limiter.fail(attemptKey)
         return NextResponse.json(
           { success: false, error: 'Invalid email or password' },
           { status: 401, headers: { 'Cache-Control': 'no-store' } },
         )
       }
+
+      // If MFA is enabled, require a valid MFA code before creating a session
       if (user.mfaEnabled) {
-        return NextResponse.json(
-          { success: false, error: 'MFA verification is not available. Contact an administrator.' },
-          { status: 503, headers: { 'Cache-Control': 'no-store' } },
-        )
+        if (!input.mfaCode) {
+          return NextResponse.json(
+            { success: false, error: 'MFA code required', mfaRequired: true },
+            { status: 401, headers: { 'Cache-Control': 'no-store' } },
+          )
+        }
+        const mfaValid = await mfaService.verify(user.id, input.mfaCode)
+        if (!mfaValid) {
+          await mfaLoginRateLimiter.fail(mfaAttemptKey(input.email))
+          return NextResponse.json(
+            { success: false, error: 'Invalid MFA code' },
+            { status: 401, headers: { 'Cache-Control': 'no-store' } },
+          )
+        }
+        await mfaLoginRateLimiter.succeed(mfaAttemptKey(input.email))
       }
 
       await prisma.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } })
       await createSession({ userId: user.id })
-      limiter.succeed(attemptKey)
+      await limiter.succeed(attemptKey)
       return NextResponse.json({
         success: true,
         user: { id: user.id, email: user.email, fullName: user.fullName },

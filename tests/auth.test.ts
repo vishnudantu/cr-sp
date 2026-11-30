@@ -215,7 +215,7 @@ describe('auth routes and safe redirects', () => {
   it('does not silently bypass MFA', async () => {
     prismaMock.user.findUnique.mockResolvedValue({ ...activeUser, mfaEnabled: true, passwordHash: hashSync('Admin@123', 4) })
     const response = await login(request('/api/auth/login', { method: 'POST', body: JSON.stringify({ email: 'operator@example.test', password: 'Admin@123' }) }))
-    expect(response.status).toBe(503)
+    expect(response.status).toBe(401)
     expect(prismaMock.sessionToken.create).not.toHaveBeenCalled()
     expect(prismaMock.user.update).not.toHaveBeenCalled()
   })
