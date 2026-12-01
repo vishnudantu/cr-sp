@@ -128,6 +128,7 @@ model User {
   exportJobs            ExportJob[]         @relation("ExportJobCreatedBy")
   notificationLogs      NotificationLog[]
   sessionTokens         SessionToken[]
+  gateScans             GateScan[]
 
   @@index([email])
   @@index([mobileNumber])
@@ -196,6 +197,7 @@ model Match {
   auditEvents         AuditEvent[]
   importJobs          ImportJob[]
   exportJobs          ExportJob[]
+  gateScans           GateScan[]
 
   @@index([matchDate])
   @@index([status])
@@ -402,6 +404,7 @@ model TicketSerial {
   updatedAt       DateTime  @updatedAt()
 
   inventoryPool InventoryPool @relation(fields: [inventoryPoolId], references: [id], onDelete: Cascade)
+  gateScans     GateScan[]
 
   @@unique([inventoryPoolId, serialNumber])
   @@index([serialNumber])
@@ -914,6 +917,34 @@ model TicketReturn {
   @@index([issuanceId])
   @@index([returnedById])
   @@index([receivedById])
+}
+
+// ============================================
+// GATE SCAN / QR VERIFICATION
+// ============================================
+
+model GateScan {
+  id            String    @id @default(cuid())
+  scanNumber    String    @unique
+  matchId       String
+  serialId      String?
+  scannedById   String
+  scannedAt     DateTime  @default(now())
+  result        String    // VALID | INVALID | ALREADY_SCANNED | VOIDED | WRONG_MATCH | MALFORMED | NOT_FOUND
+  deviceInfo    String?
+  location      String?
+  notes         String?
+  rawPayload    String?
+  createdAt     DateTime  @default(now())
+
+  match     Match         @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  serial    TicketSerial? @relation(fields: [serialId], references: [id], onDelete: SetNull)
+  scannedBy User          @relation(fields: [scannedById], references: [id], onDelete: Cascade)
+
+  @@index([matchId, scannedAt])
+  @@index([serialId])
+  @@index([scannedById])
+  @@index([result])
 }
 
 // ============================================

@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { LayoutDashboard, FileText, ClipboardList, User } from "lucide-react"
+import { LayoutDashboard, FileText, ClipboardList, User, QrCode } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useSession } from "@/hooks/use-session"
 
@@ -13,6 +13,7 @@ export function BottomNav() {
     { href: "/dashboard", label: "Home", icon: LayoutDashboard },
     ...(user?.permissions.includes("requests:read") ? [{ href: "/requests", label: "Requests", icon: FileText }] : []),
     ...(user?.permissions.includes("approvals:read") ? [{ href: "/approvals", label: "Approvals", icon: ClipboardList }] : []),
+    ...(user?.permissions.includes("distribution:read") ? [{ href: "/gate-scan", label: "Scan", icon: QrCode }] : []),
     { href: "/profile", label: "Profile", icon: User },
   ]
 
