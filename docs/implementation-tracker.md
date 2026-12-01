@@ -28,6 +28,7 @@
 | TICKET-01 | Ticket request flow | — | 2026-11-30 | 2026-11-30 | Verified | ✅ |
 | TICKET-02 | Approval workflow & allocation | — | 2026-11-30 | 2026-11-30 | Verified | ✅ |
 | TICKET-03 | Ticket issuance & distribution | — | 2026-11-30 | 2026-11-30 | Verified | ✅ |
+| TICKET-04 | Gate scan & QR verification | — | 2026-11-30 | 2026-11-30 | Verified | ✅ |
 
 ## INTEG — Integration & Onboarding
 
@@ -74,4 +75,4 @@
 
 **Criteria:** FOUND, TICKET, INTEG, REP, COMM, WORK, LEAGUE, TALENT implemented and verified.
 
-**Status:** Verified via test suite — 253 tests passing, `tsc --noEmit` clean (2026-11-30).
+**Status:** Verified via test suite — 273 tests passing, `tsc --noEmit` clean (2026-11-30).
